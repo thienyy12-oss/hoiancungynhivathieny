@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám phá Hội An | Blog Du Lịch Chuyên Nghiệp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #a67c52;
+            --secondary: #d4a373;
+            --dark: #2c3e50;
+            --light: #fdfaf5;
+            --white: #ffffff;
+            --price: #e67e22;
+            --accent: #d35400;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.7;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.3)), 
+                        url("https://images2.thanhnien.vn/528068263637045248/2023/4/4/hoi-an-1680591517857660432696.jpg") no-repeat center/cover;
+            height: 50vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: var(--white); text-align: center; padding: 20px;
+        }
+        header h1 { font-size: clamp(2rem, 6vw, 3.5rem); text-transform: uppercase; letter-spacing: 3px; }
+
+        /* NAVIGATION */
+        nav {
+            background: var(--white); position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex; justify-content: center; flex-wrap: wrap;
+        }
+        nav button {
+            background: none; border: none; padding: 15px 20px;
+            font-family: inherit; font-weight: 700; font-size: 16px;
+            cursor: pointer; color: var(--dark); transition: 0.3s; position: relative;
+        }
+        nav button.active { color: var(--primary); }
+        nav button.active::after {
+            content: ''; position: absolute; bottom: 5px; left: 25%; width: 50%; height: 3px; background: var(--primary); border-radius: 10px;
+        }
+
+        /* CONTAINER & LAYOUT */
+        .container { width: 95%; max-width: 1100px; margin: 40px auto; min-height: 60vh; }
+        .page-content { display: none; animation: slideUp 0.6s ease forwards; }
+        .page-content.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--white); padding: 30px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 30px;
+        }
+
+        h2 { color: var(--accent); margin-bottom: 25px; text-align: center; text-transform: uppercase; font-size: 1.8rem; }
+
+        /* GRID SYSTEM */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        /* ITEM CARDS */
+        .item-card {
+            background: var(--white); border-radius: 15px; overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08); transition: 0.3s;
+            border: 1px solid #eee; cursor: pointer; display: flex; flex-direction: column;
+        }
+        .item-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .item-img { width: 100%; height: 220px; object-fit: cover; background: #eee; }
+        .item-info { padding: 20px; flex-grow: 1; }
+        .item-name { font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 8px; display: block; }
+        .item-price { color: var(--price); font-weight: 700; font-size: 1.1rem; display: block; margin-bottom: 10px; }
+        .item-addr { font-size: 0.9rem; color: #666; display: flex; align-items: flex-start; }
+        .item-addr::before { content: '📍'; margin-right: 5px; }
+
+        /* HOTEL CARDS */
+        .hotel-card {
+            background: var(--white); border-left: 8px solid var(--price);
+            padding: 25px; border-radius: 12px; transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); cursor: pointer;
+            height: 100%;
+        }
+        .hotel-card:hover { transform: translateX(10px); background: #fffaf5; }
+        .hotel-number { background: var(--price); color: #fff; font-size: 0.8rem; padding: 2px 8px; border-radius: 10px; margin-right: 10px; vertical-align: middle; }
+        .hotel-desc { font-size: 0.95rem; color: #555; margin-top: 10px; border-top: 1px dashed #eee; padding-top: 10px; }
+
+        /* MODAL */
+        .modal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0;
+            width: 100%; height: 100%; background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px); overflow-y: auto; padding: 20px;
+        }
+        .modal-content {
+            background-color: var(--white); margin: 2% auto; border-radius: 20px;
+            width: 100%; max-width: 850px; position: relative; animation: modalFade 0.4s ease;
+        }
+        @keyframes modalFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .close-btn {
+            position: absolute; right: 20px; top: 15px; font-size: 35px;
+            font-weight: bold; color: var(--dark); cursor: pointer; z-index: 10;
+        }
+        .modal-body { padding: 40px; }
+        .modal-title { color: var(--primary); font-size: 1.8rem; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .modal-text { color: #444; font-size: 1.05rem; margin-bottom: 20px; text-align: justify; }
+        .modal-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .modal-gallery img { width: 100%; height: 280px; object-fit: cover; border-radius: 12px; }
+
+        .info-box { background: #fdf2e9; border-left: 5px solid var(--primary); padding: 15px; margin: 20px 0; border-radius: 5px; }
+        .info-box ul { list-style: none; padding-left: 5px; margin-top: 10px; }
+        .info-box ul li { margin-bottom: 5px; }
+        .info-box ul li::before { content: "• "; color: var(--primary); font-weight: bold; }
+
+        footer { background: var(--dark); color: var(--white); text-align: center; padding: 40px; margin-top: 60px; }
+
+        @media (max-width: 600px) {
+            .modal-gallery { grid-template-columns: 1fr; }
+            .modal-body { padding: 20px; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Khám phá Hội An</h1>
+    <p>Hành trình tìm về những giá trị xưa cũ</p>
+</header>
+
+<nav id="mainNav">
+    <button class="tab-btn active" onclick="showPage('home', event)">Khám Phá</button>
+    <button class="tab-btn" onclick="showPage('spots', event)">Địa Danh</button>
+    <button class="tab-btn" onclick="showPage('food', event)">Ẩm Thực</button>
+    <button class="tab-btn" onclick="showPage('hotels', event)">Khách Sạn</button>
+</nav>
+
+<div class="container">
+    <section id="home" class="page-content active">
+        <div class="card">
+            <h2>Hội An - Nơi thời gian ngừng lại</h2>
+            <p>Hội An mang trong mình vẻ đẹp giao thoa giữa các nền văn hóa Nhật Bản, Trung Hoa và Việt Nam. Mỗi góc phố đều kể một câu chuyện lịch sử kéo dài hàng trăm năm. Di sản văn hóa thế giới được UNESCO công nhận này luôn biết cách làm say lòng người bởi những bức tường vàng rêu phong và ánh đèn lồng rực rỡ.</p>
+            <img src="https://cdn3.ivivu.com/2023/10/du-lich-hoi-an-ivivu-img1.jpg" style="width:100%; border-radius:15px; margin-top:20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        </div>
+    </section>
+
+    <section id="spots" class="page-content">
+        <div class="card">
+            <h2>Tọa Độ Check-in & Trải Nghiệm</h2>
+            <div class="grid">
+                <div class="item-card" onclick="openModal('chuacau')">
+                    <img src="https://statics.vinpearl.com/chua-cau-hoi-an-21_1628047454.jpg" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Chùa Cầu (Lai Viễn Kiều)</span>
+                        <p style="font-size: 0.9rem; color: #666;">Biểu tượng di sản trầm mặc...</p>
+                    </div>
+                </div>
+                <div class="item-card" onclick="openModal('phoco')">
+                    <img src="https://kenh14cdn.com/203336854389633024/2024/12/27/song-hoai-2-18415064-1735294150124-17352941503021601397441.jpg" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Phố Cổ & Sông Hoài</span>
+                        <p style="font-size: 0.9rem; color: #666;">Vẻ đẹp rực rỡ ánh đèn...</p>
+                    </div>
+                </div>
+                <div class="item-card" onclick="openModal('hoiquan')">
+                    <img src="https://statics.vinpearl.com/hoi-quan-phuc-kien%202_1627892042.jpg" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Hội Quán Phúc Kiến</span>
+                        <p style="font-size: 0.9rem; color: #666;">Kiến trúc tâm linh đặc sắc...</p>
+                    </div>
+                </div>
+                <div class="item-card" onclick="openModal('rungdua')">
+                    <img src="https://statics.vinpearl.com/rung-dua-bay-mau-3_1627641220.jpg" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Rừng dừa Bảy Mẫu</span>
+                        <p style="font-size: 0.9rem; color: #666;">Khu du lịch sinh thái sông nước...</p>
+                    </div>
+                </div>
+                <div class="item-card" onclick="openModal('langgom')">
+                    <img src="https://statics.vinpearl.com/lang-gom-thanh-ha-1%20(2)_1628308204.jpg" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Làng gốm Thanh Hà</span>
+                        <p style="font-size: 0.9rem; color: #666;">Làng nghề cổ truyền 500 năm...</p>
+                    </div>
+                </div>
+                <div class="item-card" onclick="openModal('anbang')">
+                    <img src="https://statics.vinpearl.com/bi%CC%80nh%20minh_1690003590.jpeg" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Biển An Bàng</span>
+                        <p style="font-size: 0.9rem; color: #666;">Hòn ngọc bích yên bình...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="food" class="page-content">
+        <div class="card">
+            <h2>Tinh Hoa Ẩm Thực Hội An</h2>
+            <div class="grid">
+                <div class="item-card">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTy5TLhz7rC2sJ9WofZPqSNmvrhsNbnn8qI5Q&s" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Cao Lầu Hội An</span>
+                        <span class="item-price">30.000đ - 50.000đ</span>
+                        <span class="item-addr">Cao Lầu Thanh (26 Thái Phiên)</span>
+                    </div>
+                </div>
+                <div class="item-card">
+                    <img src="https://static.vinwonders.com/2022/10/banh-mi-hoi-an-01.jpg" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Bánh Mì Phượng</span>
+                        <span class="item-price">20.000đ - 40.000đ</span>
+                        <span class="item-addr">2b Phan Chu Trinh, Hội An</span>
+                    </div>
+                </div>
+                <div class="item-card">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5_CO4POEB96ThsUsIWyM35u8jSmj6gveE-A&s" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Mì Quảng Giao Thoa</span>
+                        <span class="item-price">35.000đ - 45.000đ</span>
+                        <span class="item-addr">Mì Quảng Ông Hai (6A Trương Minh Lượng)</span>
+                    </div>
+                </div>
+                <div class="item-card">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMvTk4KFs119EdWgK2Xacjf460r7cOcRIyjA&s" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Cơm Gà Bà Buội</span>
+                        <span class="item-price">40.000đ - 65.000đ</span>
+                        <span class="item-addr">22 Phan Chu Trinh, Hội An</span>
+                    </div>
+                </div>
+                <div class="item-card">
+                    <img src="https://cdn.tgdd.vn/Files/2021/06/29/1364156/8-mon-dac-san-o-hoi-an-ngon-noi-tieng-ban-nhat-dinh-phai-thu-202106291516143755.jpg" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Hoành Thánh</span>
+                        <span class="item-price">50.000đ - 100.000đ</span>
+                        <span class="item-addr">Tiệm ăn Vạn Lộc (27 Trần Phú)</span>
+                    </div>
+                </div>
+                <div class="item-card">
+                    <img src="https://cdn.tgdd.vn/Files/2021/06/29/1364156/8-mon-dac-san-o-hoi-an-ngon-noi-tieng-ban-nhat-dinh-phai-thu-202106291519592625.jpg" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">Cơm Hến / Hến Trộn</span>
+                        <span class="item-price">20.000đ - 40.000đ</span>
+                        <span class="item-addr">Khu vực Cồn Hến, Cẩm Nam</span>
+                    </div>
+                </div>
+            </div> 
+            <div class="info-box" style="margin-top:30px;">
+                <strong>Mẹo nhỏ:</strong> Hãy thử một ly nước Mót thảo mộc tại số 150 Trần Phú để cảm nhận hương vị thanh mát của sả chanh (Chỉ khoảng 15.000đ).
+            </div>
+        </div>
+    </section>
+
+    <section id="hotels" class="page-content">
+        <div class="card">
+            <h2>Danh Sách Khách Sạn Hội An</h2>
+            <div class="grid">
+                <div class="hotel-card" onclick="openModal('hotel1')">
+                    <div class="item-name"><span class="hotel-number">01</span> Hoi An Memories Resort & Spa</div>
+                    <div class="item-addr">Cồn Hến, Phường Cẩm Nam, TP. Hội An</div>
+                    <div class="hotel-desc">Giá tham khảo: 1.500.000đ - 2.800.000đ. Khu nghỉ dưỡng biệt lập, lý tưởng để xem show Ký Ức Hội An.</div>
+                </div>
+                <div class="hotel-card" onclick="openModal('hotel2')">
+                    <div class="item-name"><span class="hotel-number">02</span> Grand Sunrise Palace Hội An</div>
+                    <div class="item-addr">320 Cửa Đại, Phường Cẩm Châu, TP. Hội An</div>
+                    <div class="hotel-desc">Giá tham khảo: 1.200.000đ - 2.500.000đ. Sang trọng với hồ bơi vô cực và phong cách kiến trúc Châu Âu.</div>
+                </div>
+                <div class="hotel-card" onclick="openModal('hotel3')">
+                    <div class="item-name"><span class="hotel-number">03</span> Mulberry Collection Silk Village</div>
+                    <div class="item-addr">28 Nguyễn Tất Thành, Tân An, TP. Hội An</div>
+                    <div class="hotel-desc">Giá tham khảo: 900.000đ - 1.800.000đ. Tái hiện không gian làng lụa truyền thống rực rỡ sắc màu.</div>
+                </div>
+                <div class="hotel-card" onclick="openModal('hotel4')">
+                    <div class="item-name"><span class="hotel-number">04</span> Little Hoi An A Boutique Hotel</div>
+                    <div class="item-addr">02 Thoại Ngọc Hầu, Phường Minh An, TP. Hội An</div>
+                    <div class="hotel-desc">Giá tham khảo: 1.100.000đ - 2.200.000đ. Nằm ngay sát phố cổ, phong cách vintage rất gần gũi.</div>
+                </div>
+                <div class="hotel-card" onclick="openModal('hotel5')">
+                    <div class="item-name"><span class="hotel-number">05</span> Bel Marina Hoi An Resort</div>
+                    <div class="item-addr">127 Phan Chu Trinh, Phường Cẩm Phô, TP. Hội An</div>
+                    <div class="hotel-desc">Giá tham khảo: 1.600.000đ - 3.500.000đ. View sông Thu Bồn tuyệt đẹp, phòng ốc hiện đại đẳng cấp.</div>
+                </div>
+                <div class="hotel-card" onclick="openModal('hotel6')">
+                    <div class="item-name"><span class="hotel-number">06</span> La Siesta Hoi An Resort & Spa</div>
+                    <div class="item-addr">132 Hùng Vương, Thanh Hà, TP. Hội An</div>
+                    <div class="hotel-desc">Giá tham khảo: 1.800.000đ - 4.000.000đ. Một trong những resort tốt nhất Hội An với 4 hồ bơi lớn.</div>
+                </div>
+                <div class="hotel-card" onclick="openModal('hotel7')">
+                    <div class="item-name"><span class="hotel-number">07</span> Victoria Hoi An Beach Resort</div>
+                    <div class="item-addr">Biển Cửa Đại, Hội An, Quảng Nam</div>
+                    <div class="hotel-desc">Giá tham khảo: 2.200.000đ - 5.000.000đ. Phong cách làng chài cổ xưa, nằm ngay sát bãi biển thơ mộng.</div>
+                </div>
+                <div class="hotel-card" onclick="openModal('hotel8')">
+                    <div class="item-name"><span class="hotel-number">08</span> Allegro Hoi An Luxury Hotel</div>
+                    <div class="item-addr">86 Trần Hưng Đạo, Phường Minh An, TP. Hội An</div>
+                    <div class="hotel-desc">Giá tham khảo: 1.700.000đ - 3.200.000đ. Khách sạn sang trọng, phục vụ chu đáo ngay trung tâm thành phố.</div>
+                </div>
+                <div class="hotel-card" onclick="openModal('hotel9')">
+                    <div class="item-name"><span class="hotel-number">09</span> Almanity Hoi An Wellness Resort</div>
+                    <div class="item-addr">326 Lý Thường Kiệt, Phường Minh An, TP. Hội An</div>
+                    <div class="hotel-desc">Giá tham khảo: 2.000.000đ - 3.800.000đ. Tập trung vào chăm sóc sức khỏe, thiền đạo và Spa cao cấp.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="infoModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <div id="modalBody" class="modal-body"></div>
+    </div>
+</div>
+
+<footer>
+    <p><b>Hội An Travel Blog</b></p>
+    <p style="font-size: 14px; margin-top: 10px; opacity: 0.7;">© 2026 - Được thiết kế bởi Ý Nhi và Thiên Ý</p>
+</footer>
+
+<script>
+    const infoData = {
+        'chuacau': {
+            title: "Chùa Cầu Hội An (Lai Viễn Kiều)",
+            gallery: ["https://statics.vinpearl.com/chua-cau-hoi-an-21_1628047454.jpg", "https://statics.vinpearl.com/chua-cau-hoi-an-1321_1628047768.jpg"],
+            text: `<p>Chùa Cầu được ví là "linh hồn" của di sản Hội An. Với dáng hình chữ Công độc đáo, ngôi cầu này không chỉ là công trình giao thông mà còn là biểu tượng giao thoa văn hóa Việt - Nhật - Hoa đặc sắc.</p>
+                <div class="info-box">
+                    <strong>Thông tin chi tiết:</strong>
+                    <ul>
+                        <li><strong>Vị trí:</strong> Tiếp giáp đường Nguyễn Thị Minh Khai và Trần Phú.</li>
+                        <li><strong>Tên khác:</strong> Cầu Nhật Bản hoặc Lai Viễn Kiều.</li>
+                        <li><strong>Lịch sử:</strong> Xây dựng vào khoảng thế kỷ 17 bởi thương nhân Nhật Bản.</li>
+                        <li><strong>Kiến trúc:</strong> Mái lợp ngói âm dương, khung gỗ chạm trổ tinh xảo.</li>
+                    </ul>
+                </div>`
+        },
+        'phoco': {
+            title: "Phố cổ và Sông Hoài",
+            gallery: ["https://kenh14cdn.com/203336854389633024/2024/12/27/song-hoai-2-18415064-1735294150124-17352941503021601397441.jpg", "https://kenh14cdn.com/203336854389633024/2024/12/27/song-hoai-1-18405501-1735294145087-17352941471451151210793.jpg"],
+            text: `<p>Dòng sông Hoài hiền hòa uốn lượn quanh khu phố cổ là nơi lưu giữ những nét sinh hoạt đặc trưng và vẻ đẹp lung linh nhất của Hội An về đêm.</p>
+                <div class="info-box">
+                    <strong>Trải nghiệm nổi bật:</strong>
+                    <ul>
+                        <li>Đi thuyền gỗ truyền thống ngắm nhìn hai bên bờ.</li>
+                        <li>Thả hoa đăng cầu may mắn về đêm.</li>
+                        <li>Dạo bộ qua các con hẻm vàng cổ kính.</li>
+                    </ul>
+                </div>
+                <p><strong>Thời điểm đẹp nhất:</strong> Buổi chiều tà khi nắng dịu hoặc buổi tối khi toàn bộ không gian lên đèn rực rỡ.</p>`
+        },
+        'hoiquan': {
+            title: "Hội quán Phúc Kiến",
+            gallery: ["https://statics.vinpearl.com/hoi-quan-phuc-kien%202_1627892042.jpg", "https://statics.vinpearl.com/hoi-quan-phuc-kien%204_1627892149.jpg"],
+            text: `<p>Hội quán Phúc Kiến là công trình kiến trúc rực rỡ và quy mô nhất trong các hội quán tại Hội An, nơi thờ Thiên Hậu Thánh Mẫu và các vị thần bảo hộ sông nước.</p>
+                <div class="info-box">
+                    <strong>Thông tin tham quan:</strong>
+                    <ul>
+                        <li><strong>Địa chỉ:</strong> 46 Trần Phú, TP. Hội An.</li>
+                        <li><strong>Giờ mở cửa:</strong> 07:00 - 17:00 hằng ngày.</li>
+                        <li><strong>Giá vé:</strong> Nằm trong vé tham quan chung (80.000 VNĐ - 150.000 VNĐ).</li>
+                    </ul>
+                </div>`
+        },
+        'rungdua': {
+            title: "Rừng dừa Bảy Mẫu",
+            gallery: ["https://statics.vinpearl.com/rung-dua-bay-mau-3_1627641220.jpg", "https://statics.vinpearl.com/rung-dua-bay-mau-5_1627641634.jpg"],
+            text: `<p>Được mệnh danh là "Miền Tây trong lòng Hội An", rừng dừa Bảy Mẫu mang đến một không gian xanh mát và những hoạt động giải trí dân dã, sôi động.</p>
+                <div class="info-box">
+                    <strong>Thông tin dịch vụ:</strong>
+                    <ul>
+                        <li><strong>Địa chỉ:</strong> Xã Cẩm Thanh, TP. Hội An.</li>
+                        <li><strong>Giá vé:</strong> Vào cổng 30.000 VNĐ | Thuyền thúng khoảng 150.000 VNĐ/thuyền.</li>
+                        <li><strong>Hoạt động:</strong> Xem múa thúng, thử tài quăng chài lưới.</li>
+                    </ul>
+                </div>`
+        },
+        'langgom': {
+            title: "Làng gốm Thanh Hà",
+            gallery: ["https://statics.vinpearl.com/lang-gom-thanh-ha-1%20(2)_1628308204.jpg", "https://statics.vinpearl.com/lang-gom-thanh-ha_1690364003.jpg"],
+            text: `<p>Làng gốm Thanh Hà là làng nghề truyền thống lâu đời nhất miền Trung, nơi các nghệ nhân vẫn giữ phương pháp làm gốm thủ công bằng tay và bàn xoay chân.</p>
+                <div class="info-box">
+                    <strong>Thông tin tham quan:</strong>
+                    <ul>
+                        <li><strong>Địa chỉ:</strong> Phạm Phán, Thanh Hà, Hội An.</li>
+                        <li><strong>Giá vé:</strong> 35.000 VNĐ (Bao gồm trải nghiệm gốm và quà tặng lưu niệm).</li>
+                    </ul>
+                </div>`
+        },
+        'anbang': {
+            title: "Biển An Bàng",
+            gallery: ["https://statics.vinpearl.com/bi%CC%80nh%20minh_1690003590.jpeg", "https://statics.vinpearl.com/zyro-image_1690003729.jpeg"],
+            text: `<p>Top những bãi biển đẹp nhất Châu Á. An Bàng giữ được vẻ đẹp hoang sơ, yên bình, rất thích hợp để tắm biển và ngắm hoàng hôn.</p>
+                <div class="info-box">
+                    <strong>Hoạt động lý tưởng:</strong>
+                    <ul>
+                        <li>Thư giãn tại các quán cafe ven biển vintage.</li>
+                        <li>Thưởng thức hải sản tươi sống địa phương.</li>
+                        <li>Ngắm bình minh rực rỡ trên biển.</li>
+                    </ul>
+                </div>`
+        },
+        'hotel1': {
+            title: "Hoi An Memories Resort & Spa",
+            gallery: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIdIAnDB-aOzGMnUDIILKqGG91sxZ_A_YW4Q&s" , "https://q-xx.bstatic.com/xdata/images/hotel/max500/592853967.jpg?k=21ab48eb400a67c9d95d456e19443fe91ff8496d7427b0420a52729284e0567f&o="],
+            text: `<p><strong>Địa chỉ:</strong> Cồn Hến, Cẩm Nam, Hội An.</p><p>Nằm biệt lập trên một hòn đảo nhỏ giữa dòng sông Hoài, đây là lựa chọn số 1 cho những ai muốn kết hợp nghỉ dưỡng và thưởng thức show diễn nghệ thuật thực cảnh lớn nhất thế giới.</p>`
+        },
+        'hotel2': {
+            title: "Grand Sunrise Palace Hội An",
+            gallery: ["https://media-cdn.tripadvisor.com/media/photo-s/2a/17/e3/84/grand-sunrise-palace.jpg" , "https://cf.bstatic.com/xdata/images/hotel/max1024x768/483860527.jpg?k=672a4752407cb7e8cf420c875bef956265252d54a2762bf5686618c12781a15d&o="],
+            text: `<p><strong>Địa chỉ:</strong> 320 Cửa Đại, Cẩm Châu, Hội An.</p><p>Khách sạn sở hữu hồ bơi vô cực cực chill và tầm nhìn thoáng đãng. Vị trí nằm giữa trung tâm phố cổ và biển Cửa Đại nên rất thuận tiện di chuyển bằng xe đạp.</p>`
+        },
+        'hotel3': {
+            title: "Mulberry Collection Silk Village",
+            gallery: ["https://dynamic-media-cdn.tripadvisor.com/media/photo-o/18/15/c4/ef/beautiful-silk-village.jpg?w=900&h=500&s=1" , "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUc6VnvdkvZfwhU3QkJfG_ZHnxCl6ORjNsoA&s"],
+            text: `<p><strong>Địa chỉ:</strong> 28 Nguyễn Tất Thành, Tân An, Hội An.</p><p>Khu nghỉ dưỡng được thiết kế như một làng lụa thu nhỏ với vườn cây xanh mướt. Không gian ở đây rất yên tĩnh, phù hợp cho gia đình có trẻ nhỏ.</p>`
+        },
+        'hotel4': {
+            title: "Little Hoi An A Boutique Hotel",
+            gallery: ["https://q-xx.bstatic.com/xdata/images/hotel/max500/65739604.jpg?k=299b9ed55c0499593300eb19c2d3c3729cdc08dd3de8a4fc863e482354af0dae&o=" , "https://pix10.agoda.net/hotelImages/400972/-1/003df008d0e7fc155b38c1d8e1f86f71.jpg?ce=0&s=414x232"],
+            text: `<p><strong>Địa chỉ:</strong> 02 Thoại Ngọc Hầu, Minh An, Hội An.</p><p>Khách sạn nằm ngay bên bờ sông Thu Bồn, chỉ cách Chùa Cầu vài bước chân. Nội thất gỗ trầm ấm tạo cảm giác hoài cổ đặc trưng của Hội An.</p>`
+        },
+        'hotel5': {
+            title: "Bel Marina Hoi An Resort",
+            gallery: ["https://pix10.agoda.net/hotelImages/400345/0/ffe2f28152d93033c45c586e2ce072cc.jpg?ce=2&s=1024x768" , "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/23/56/c1/1b/mulberry-collection-silk.jpg?w=900&h=500&s=1"],
+            text: `<p><strong>Địa chỉ:</strong> 127 Phan Chu Trinh, Cẩm Phô, Hội An.</p><p>Resort cao cấp với các phòng suite có ban công rộng hướng sông. Buổi tối bạn có thể ngồi thư giãn và ngắm nhìn phố cổ lên đèn lung linh từ phía xa.</p>`
+        },
+        'hotel6': {
+            title: "La Siesta Hoi An Resort & Spa",
+            gallery: ["https://dynamic-media-cdn.tripadvisor.com/media/photo-o/31/e2/c0/ea/the-temple-restaurant.jpg?w=900&h=500&s=1" , "https://pix10.agoda.net/hotelImages/2090182/0/a5f5aea1cba2b0c3df541566a1e9435a.jpg?ce=3&s=1024x768"],
+            text: `<p><strong>Địa chỉ:</strong> 132 Hùng Vương, Thanh Hà, Hội An.</p><p>Nổi tiếng với dịch vụ chăm sóc khách hàng tuyệt vời và hồ bơi nước mặn sang trọng. Đây là điểm nghỉ dưỡng thường xuyên lọt top bình chọn của du khách quốc tế.</p>`
+        },
+        'hotel7': {
+            title: "Victoria Hoi An Beach Resort",
+            gallery: ["https://q-xx.bstatic.com/xdata/images/hotel/max500/571676046.jpg?k=97e40dc08103b933df4422a9450805135d7edbb41e522999e2fec8a4af3242f1&o=" , "https://pix10.agoda.net/hotelImages/2019/-1/8c8b010d857d1e99d556ffcac72646a0.jpg?ce=0&s=414x232"],
+            text: `<p><strong>Địa chỉ:</strong> Biển Cửa Đại, Hội An.</p><p>Mang đậm kiến trúc Pháp cổ kết hợp với làng chài Việt Nam. Resort có bãi biển riêng và dịch vụ xe sidecar (mô tô 3 bánh) đưa đón khách đi dạo rất thú vị.</p>`
+        },
+        'hotel8': {
+            title: "Allegro Hoi An Luxury Hotel",
+            gallery: ["https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/fc/0d/0f/outdoor-pool.jpg?w=900&h=500&s=1" , "https://q-xx.bstatic.com/xdata/images/hotel/max500/355970667.jpg?k=ec21a0210f2420a10ecfafa55fbb457dae54cf5d62b2ae5ac178e2958c51e505&o="],
+            text: `<p><strong>Địa chỉ:</strong> 86 Trần Hưng Đạo, Minh An, Hội An.</p><p>Khách sạn 5 sao với không gian hiện đại pha lẫn nét truyền thống. Buffet sáng ở đây rất đa dạng với nhiều món đặc sản địa phương được chuẩn bị kỹ lưỡng.</p>`
+        },
+        'hotel9': {
+            title: "Almanity Hoi An Wellness Resort",
+            gallery: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkOqDJg-5FejJjMm2NWA2wqfENrkjJuWL_6g&s" , "https://q-xx.bstatic.com/xdata/images/hotel/max500/245786992.jpg?k=8a07ef7f369416281c94a5d5c3bfafca2d65e1b36787aaff28f64359c457df76&o="],
+            text: `<p><strong>Địa chỉ:</strong> 326 Lý Thường Kiệt, Minh An, Hội An.</p><p>Nếu bạn yêu thích sự tĩnh lặng và muốn tận hưởng các liệu trình Spa, thiền định thì đây chính là lựa chọn hoàn hảo nhất.</p>`
+        }
+    };
+
+    function openModal(id) {
+        const data = infoData[id];
+        if(!data) return;
+        const modalBody = document.getElementById('modalBody');
+        let imgHtml = data.gallery.map(img => `<img src="${img}" onerror="this.src='https://via.placeholder.com/400x280?text=Hoi+An+Travel'">`).join('');
+        modalBody.innerHTML = `
+            <h2 class="modal-title">${data.title}</h2>
+            <div class="modal-gallery">${imgHtml}</div>
+            <div class="modal-text">${data.text}</div>
+        `;
+        document.getElementById('infoModal').style.display = "block";
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+        document.getElementById('infoModal').style.display = "none";
+        document.body.style.overflow = "auto";
+    }
+
+    function showPage(pageId, event) {
+        document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        event.currentTarget.classList.add('active');
+        window.scrollTo({ top: document.getElementById('mainNav').offsetTop - 20, behavior: 'smooth' });
+    }
+
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('infoModal')) closeModal();
+    }
+</script>
+</body>
+</html>
